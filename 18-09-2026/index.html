@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>18-09-2026 · Fischefliegennicht.</title>
+<meta name="theme-color" content="#0e140f">
+<meta property="og:site_name" content="Fischefliegennicht.">
+<link rel="alternate" type="application/atom+xml" title="Fischefliegennicht." href="/feed.xml">
+<link rel="stylesheet" href="../schrift/newsreader.css">
+<link rel="stylesheet" href="../gemeinsam.css">
+<style>
+  /* Tiefer, warmer Wald-Nachtton: weiß invertierte Tusche steht messerscharf, Koi ziehen schemenhaft durch */
+  .unterseite .schleier {
+    background: rgba(9, 13, 10, .82);
+    -webkit-backdrop-filter: blur(8px) saturate(.9);
+    backdrop-filter: blur(8px) saturate(.9);
+    animation: none;
+  }
+
+  .ebene {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .seite.ausstellung {
+    flex: 1;
+    width: 100%;
+    padding-bottom: 2rem;
+  }
+
+  .ausstellung-titel {
+    margin: clamp(1.2rem, 4vh, 2.5rem) 0 .5rem;
+    text-align: center;
+    font-weight: 400;
+    letter-spacing: .04em;
+  }
+
+  /* Rahmenlose typografische Ansichtswahl wie bei Memes */
+  .ansicht-wahl {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .65rem;
+    margin: .4rem 0 2rem;
+    color: rgba(236, 234, 224, .65);
+    font-size: .96rem;
+  }
+  .ansicht-wahl .punkt { opacity: .35; user-select: none; }
+  .ansicht-wahl button {
+    width: auto;
+    height: auto;
+    padding: .2rem .25rem;
+    background: none;
+    border: none;
+    border-radius: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: color .16s ease;
+  }
+  .ansicht-wahl button:hover { color: #fff; border-color: transparent; }
+  .ansicht-wahl button[aria-pressed="true"] {
+    color: #fff;
+    background: none;
+    border-color: transparent;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+
+  /* Tafel: 40 freie Tuscheblätter ohne Kästchen-Rahmen */
+  .ausstellung .raster {
+    gap: clamp(1.2rem, 2.8vw, 2.2rem);
+    grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - .75rem), 11.5rem), 1fr));
+  }
+  .ausstellung .raster button {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+    position: relative;
+    transition: transform .22s ease;
+  }
+  .ausstellung .raster button:hover {
+    transform: scale(1.035);
+    border-color: transparent;
+  }
+  .ausstellung .raster img {
+    object-fit: contain;
+    opacity: .84;
+    transition: opacity .22s ease;
+  }
+  .ausstellung .raster button:hover img { opacity: 1; }
+
+  /* Horizontale Reihe statt endlosem Vertikal-Scroll */
+  .folge-wrap[hidden] { display: none; }
+  .folge-wrap {
+    margin: 0 calc(-1 * clamp(1rem, 4vw, 2.5rem));
+  }
+  .folge {
+    display: flex;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    overflow-x: auto;
+    /* Kein starres Einrasten: frei gleiten, erst in der Ruhe legt galerie.js das nächste Blatt sanft in die Mitte. */
+    padding: .5rem calc(50% - min(40vw, 350px)) 1.2rem;
+    margin: 0;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .folge::-webkit-scrollbar { display: none; }
+  .blatt-folge {
+    flex: 0 0 min(80vw, 700px);
+    min-height: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .65rem;
+  }
+  .blatt-folge button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: min(62vh, 520px);
+  }
+  .blatt-folge img {
+    max-height: 100%;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    filter: invert(1);
+    mix-blend-mode: screen;
+    opacity: .92;
+  }
+  .blatt-folge figcaption {
+    color: rgba(236, 234, 224, .48);
+    font-size: .86rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reihe-steuerung {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .8rem;
+    margin-top: .25rem;
+    color: rgba(236, 234, 224, .72);
+    font-size: .95rem;
+  }
+  .reihe-steuerung button {
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    font-size: 1.15rem;
+    padding: .2rem .4rem;
+    cursor: pointer;
+    transition: color .16s ease, opacity .16s ease;
+  }
+  .reihe-steuerung button:hover:not(:disabled) { color: #fff; }
+  .reihe-steuerung button:disabled { opacity: .28; cursor: default; }
+  .reihe-stand {
+    min-width: 4.5rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-size: .9rem;
+    color: rgba(236, 234, 224, .65);
+  }
+
+  /* Leuchttisch: ruhig, rahmenlos typografisch */
+  .leuchttisch {
+    background: rgba(8, 12, 9, .94);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .leuchttisch button {
+    border: none;
+    border-radius: 0;
+    background: none;
+    padding: .3rem .5rem;
+    color: rgba(236, 234, 224, .76);
+    font-family: var(--schrift);
+    transition: color .16s ease;
+  }
+  .leuchttisch button:hover { color: #fff; }
+  .leuchttisch button[aria-pressed="true"] {
+    background: none;
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+  .leuchttisch .unten {
+    justify-content: center;
+    gap: .6rem 1.4rem;
+  }
+
+  /* Ruhiger Footer ohne Trennlinie, inkl. E-Mail */
+  .fuss {
+    width: 100%;
+    border-top: none;
+    padding: 1.2rem clamp(1rem, 4vw, 2.5rem) calc(1.4rem + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+    font-size: .85rem;
+    color: rgba(236, 234, 224, .56);
+  }
+  .fuss a { color: rgba(236, 234, 224, .68); }
+  .fuss a:hover { color: #fff; }
+  .fuss-stand { margin-top: .2rem !important; font-size: .78rem; color: rgba(236, 234, 224, .42); }
+</style>
+</head>
+<body class="unterseite">
+<div class="wald" aria-hidden="true"></div><div class="schleier" aria-hidden="true"></div>
+<div class="ebene">
+<nav class="kopf"><a class="marke" href="../index.html">Fischefliegennicht.</a><span class="pfad ziffern">18-09-2026</span></nav>
+<main class="seite ausstellung">
+  <h1 class="seitentitel ausstellung-titel ziffern">18-09-2026</h1>
+  <div class="ansicht-wahl" role="group" aria-label="Ansicht">
+    <button type="button" id="ansicht-tafel" aria-pressed="true">Tafel</button>
+    <span class="punkt" aria-hidden="true">·</span>
+    <button type="button" id="ansicht-reihe" aria-pressed="false">Reihe</button>
+  </div>
+  <div class="folge-wrap" id="folge-wrap" hidden>
+    <div class="folge" id="raster-folge">
+      <figure class="blatt-folge"><button type="button" data-i="1" aria-label="Blatt 01 groß ansehen"><img src="bild/01.webp" alt="Blatt 01" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>01</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="2" aria-label="Blatt 02 groß ansehen"><img src="bild/02.webp" alt="Blatt 02" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>02</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="3" aria-label="Blatt 03 groß ansehen"><img src="bild/03.webp" alt="Blatt 03" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>03</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="4" aria-label="Blatt 04 groß ansehen"><img src="bild/04.webp" alt="Blatt 04" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>04</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="5" aria-label="Blatt 05 groß ansehen"><img src="bild/05.webp" alt="Blatt 05" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>05</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="6" aria-label="Blatt 06 groß ansehen"><img src="bild/06.webp" alt="Blatt 06" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>06</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="7" aria-label="Blatt 07 groß ansehen"><img src="bild/07.webp" alt="Blatt 07" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>07</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="8" aria-label="Blatt 08 groß ansehen"><img src="bild/08.webp" alt="Blatt 08" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>08</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="9" aria-label="Blatt 09 groß ansehen"><img src="bild/09.webp" alt="Blatt 09" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>09</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="10" aria-label="Blatt 10 groß ansehen"><img src="bild/10.webp" alt="Blatt 10" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>10</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="11" aria-label="Blatt 11 groß ansehen"><img src="bild/11.webp" alt="Blatt 11" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>11</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="12" aria-label="Blatt 12 groß ansehen"><img src="bild/12.webp" alt="Blatt 12" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>12</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="13" aria-label="Blatt 13 groß ansehen"><img src="bild/13.webp" alt="Blatt 13" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>13</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="14" aria-label="Blatt 14 groß ansehen"><img src="bild/14.webp" alt="Blatt 14" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>14</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="15" aria-label="Blatt 15 groß ansehen"><img src="bild/15.webp" alt="Blatt 15" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>15</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="16" aria-label="Blatt 16 groß ansehen"><img src="bild/16.webp" alt="Blatt 16" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>16</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="17" aria-label="Blatt 17 groß ansehen"><img src="bild/17.webp" alt="Blatt 17" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>17</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="18" aria-label="Blatt 18 groß ansehen"><img src="bild/18.webp" alt="Blatt 18" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>18</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="19" aria-label="Blatt 19 groß ansehen"><img src="bild/19.webp" alt="Blatt 19" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>19</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="20" aria-label="Blatt 20 groß ansehen"><img src="bild/20.webp" alt="Blatt 20" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>20</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="21" aria-label="Blatt 21 groß ansehen"><img src="bild/21.webp" alt="Blatt 21" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>21</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="22" aria-label="Blatt 22 groß ansehen"><img src="bild/22.webp" alt="Blatt 22" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>22</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="23" aria-label="Blatt 23 groß ansehen"><img src="bild/23.webp" alt="Blatt 23" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>23</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="24" aria-label="Blatt 24 groß ansehen"><img src="bild/24.webp" alt="Blatt 24" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>24</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="25" aria-label="Blatt 25 groß ansehen"><img src="bild/25.webp" alt="Blatt 25" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>25</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="26" aria-label="Blatt 26 groß ansehen"><img src="bild/26.webp" alt="Blatt 26" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>26</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="27" aria-label="Blatt 27 groß ansehen"><img src="bild/27.webp" alt="Blatt 27" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>27</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="28" aria-label="Blatt 28 groß ansehen"><img src="bild/28.webp" alt="Blatt 28" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>28</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="29" aria-label="Blatt 29 groß ansehen"><img src="bild/29.webp" alt="Blatt 29" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>29</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="30" aria-label="Blatt 30 groß ansehen"><img src="bild/30.webp" alt="Blatt 30" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>30</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="31" aria-label="Blatt 31 groß ansehen"><img src="bild/31.webp" alt="Blatt 31" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>31</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="32" aria-label="Blatt 32 groß ansehen"><img src="bild/32.webp" alt="Blatt 32" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>32</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="33" aria-label="Blatt 33 groß ansehen"><img src="bild/33.webp" alt="Blatt 33" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>33</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="34" aria-label="Blatt 34 groß ansehen"><img src="bild/34.webp" alt="Blatt 34" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>34</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="35" aria-label="Blatt 35 groß ansehen"><img src="bild/35.webp" alt="Blatt 35" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>35</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="36" aria-label="Blatt 36 groß ansehen"><img src="bild/36.webp" alt="Blatt 36" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>36</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="37" aria-label="Blatt 37 groß ansehen"><img src="bild/37.webp" alt="Blatt 37" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>37</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="38" aria-label="Blatt 38 groß ansehen"><img src="bild/38.webp" alt="Blatt 38" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>38</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="39" aria-label="Blatt 39 groß ansehen"><img src="bild/39.webp" alt="Blatt 39" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>39</figcaption></figure>
+      <figure class="blatt-folge"><button type="button" data-i="40" aria-label="Blatt 40 groß ansehen"><img src="bild/40.webp" alt="Blatt 40" width="1600" height="1200" loading="lazy" decoding="async"></button><figcaption>40</figcaption></figure>
+    </div>
+    <div class="reihe-steuerung">
+      <button type="button" id="reihe-zurueck" aria-label="Vorheriges Blatt">←</button>
+      <span class="reihe-stand" id="reihe-stand">01 / 40</span>
+      <button type="button" id="reihe-vor" aria-label="Nächstes Blatt">→</button>
+    </div>
+  </div>
+  <ul class="raster" id="raster"><li><button type="button" data-i="1" aria-label="Blatt 01 groß ansehen"><img src="klein/01.webp" alt="Blatt 01" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="2" aria-label="Blatt 02 groß ansehen"><img src="klein/02.webp" alt="Blatt 02" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="3" aria-label="Blatt 03 groß ansehen"><img src="klein/03.webp" alt="Blatt 03" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="4" aria-label="Blatt 04 groß ansehen"><img src="klein/04.webp" alt="Blatt 04" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="5" aria-label="Blatt 05 groß ansehen"><img src="klein/05.webp" alt="Blatt 05" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="6" aria-label="Blatt 06 groß ansehen"><img src="klein/06.webp" alt="Blatt 06" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="7" aria-label="Blatt 07 groß ansehen"><img src="klein/07.webp" alt="Blatt 07" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="8" aria-label="Blatt 08 groß ansehen"><img src="klein/08.webp" alt="Blatt 08" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="9" aria-label="Blatt 09 groß ansehen"><img src="klein/09.webp" alt="Blatt 09" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="10" aria-label="Blatt 10 groß ansehen"><img src="klein/10.webp" alt="Blatt 10" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="11" aria-label="Blatt 11 groß ansehen"><img src="klein/11.webp" alt="Blatt 11" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="12" aria-label="Blatt 12 groß ansehen"><img src="klein/12.webp" alt="Blatt 12" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="13" aria-label="Blatt 13 groß ansehen"><img src="klein/13.webp" alt="Blatt 13" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="14" aria-label="Blatt 14 groß ansehen"><img src="klein/14.webp" alt="Blatt 14" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="15" aria-label="Blatt 15 groß ansehen"><img src="klein/15.webp" alt="Blatt 15" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="16" aria-label="Blatt 16 groß ansehen"><img src="klein/16.webp" alt="Blatt 16" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="17" aria-label="Blatt 17 groß ansehen"><img src="klein/17.webp" alt="Blatt 17" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="18" aria-label="Blatt 18 groß ansehen"><img src="klein/18.webp" alt="Blatt 18" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="19" aria-label="Blatt 19 groß ansehen"><img src="klein/19.webp" alt="Blatt 19" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="20" aria-label="Blatt 20 groß ansehen"><img src="klein/20.webp" alt="Blatt 20" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="21" aria-label="Blatt 21 groß ansehen"><img src="klein/21.webp" alt="Blatt 21" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="22" aria-label="Blatt 22 groß ansehen"><img src="klein/22.webp" alt="Blatt 22" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="23" aria-label="Blatt 23 groß ansehen"><img src="klein/23.webp" alt="Blatt 23" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="24" aria-label="Blatt 24 groß ansehen"><img src="klein/24.webp" alt="Blatt 24" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="25" aria-label="Blatt 25 groß ansehen"><img src="klein/25.webp" alt="Blatt 25" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="26" aria-label="Blatt 26 groß ansehen"><img src="klein/26.webp" alt="Blatt 26" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="27" aria-label="Blatt 27 groß ansehen"><img src="klein/27.webp" alt="Blatt 27" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="28" aria-label="Blatt 28 groß ansehen"><img src="klein/28.webp" alt="Blatt 28" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="29" aria-label="Blatt 29 groß ansehen"><img src="klein/29.webp" alt="Blatt 29" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="30" aria-label="Blatt 30 groß ansehen"><img src="klein/30.webp" alt="Blatt 30" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="31" aria-label="Blatt 31 groß ansehen"><img src="klein/31.webp" alt="Blatt 31" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="32" aria-label="Blatt 32 groß ansehen"><img src="klein/32.webp" alt="Blatt 32" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="33" aria-label="Blatt 33 groß ansehen"><img src="klein/33.webp" alt="Blatt 33" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="34" aria-label="Blatt 34 groß ansehen"><img src="klein/34.webp" alt="Blatt 34" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="35" aria-label="Blatt 35 groß ansehen"><img src="klein/35.webp" alt="Blatt 35" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="36" aria-label="Blatt 36 groß ansehen"><img src="klein/36.webp" alt="Blatt 36" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="37" aria-label="Blatt 37 groß ansehen"><img src="klein/37.webp" alt="Blatt 37" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="38" aria-label="Blatt 38 groß ansehen"><img src="klein/38.webp" alt="Blatt 38" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="39" aria-label="Blatt 39 groß ansehen"><img src="klein/39.webp" alt="Blatt 39" width="640" height="480" loading="lazy" decoding="async"></button></li><li><button type="button" data-i="40" aria-label="Blatt 40 groß ansehen"><img src="klein/40.webp" alt="Blatt 40" width="640" height="480" loading="lazy" decoding="async"></button></li></ul>
+</main>
+<div class="leuchttisch" id="lt" hidden role="dialog" aria-modal="true" aria-label="Zeichnung">
+  <div class="oben"><span class="zahl ziffern" id="lt-zahl">01 / 40</span><button type="button" id="lt-zu">Schließen</button></div>
+  <figure><img id="lt-bild" alt=""></figure>
+  <div class="unten">
+    <button type="button" id="lt-zurueck" aria-label="Vorheriges Blatt">← Zurück</button>
+    <button type="button" id="lt-kino" aria-pressed="false">Daumenkino</button>
+    <button type="button" id="lt-original" aria-pressed="false">Original</button>
+    <button type="button" id="lt-vor" aria-label="Nächstes Blatt">Weiter →</button>
+  </div>
+</div>
+<footer class="fuss">
+  <p class="fuss-links"><a href="../index.html"><em>Blub</em></a> · <a href="../worte/index.html">Worte</a> · <a href="../bild/index.html">Memes</a> · <a href="../klang/index.html">Klang</a> · <a href="../feed.xml">RSS</a> · <a href="mailto:post@fishdontfly.site">post@fishdontfly.site</a></p>
+  <p class="fuss-stand">Stand <span class="datum">21.12.2026</span></p>
+</footer>
+<script src="galerie.js"></script>
+</div>
+<script type="module" src="../raum.js"></script>
+</body>
+</html>
